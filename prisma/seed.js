@@ -27,6 +27,11 @@ async function main() {
     create: { email: normalizedEmail, passwordHash, fullName: 'Administracion de prueba', role: 'admin' },
     update: { passwordHash, role: 'admin', isActive: true, deletedAt: null },
   });
+  await prisma.adminUser.upsert({
+    where: { userId: user.id },
+    create: { userId: user.id, isActive: true, mfaRequired: true },
+    update: { isActive: true, mfaRequired: true },
+  });
   const membership = await prisma.organizationMember.findFirst({
     where: { userId: user.id },
     include: { organization: true },

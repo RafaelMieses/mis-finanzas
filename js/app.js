@@ -58,7 +58,7 @@ function aplicarTema() {
     (preferencia === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
   document.documentElement.dataset.temaPreferido = preferencia;
-  document.querySelector('meta[name="theme-color"]').content = oscuro ? '#09090B' : '#FFFFFF';
+  document.querySelector('meta[name="theme-color"]').content = oscuro ? '#09090B' : '#16A34A';
   try { localStorage.setItem('finanrd-theme', preferencia); } catch {}
   const themeToggle = document.querySelector('#theme-toggle');
   if (themeToggle) {

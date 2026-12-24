@@ -1,4 +1,4 @@
-const CACHE = 'finanzas-v6';
+const CACHE = 'finanzas-v7';
 const ARCHIVOS = [
   'index.html',
   'css/styles.css',
@@ -8,6 +8,10 @@ const ARCHIVOS = [
   'js/auth.js',
   'js/cookies.js',
   'img/Neon Green Wallet Growth Icon.png',
+  'css/tokens.css',
+  'css/admin.css',
+  'js/theme.js',
+  'js/motion.js',
   'manifest.webmanifest',
 ];
 const URLS_ESTATICAS = ARCHIVOS.map((archivo) => new URL(archivo, self.registration.scope).href);

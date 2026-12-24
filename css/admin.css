@@ -57,7 +57,7 @@ th { color: var(--admin-muted); font-size: 12px; letter-spacing: .04em; text-tra
   min-height: var(--touch-min); border: 1px solid var(--admin-border); border-radius: 12px;
   padding: 9px 12px; background: var(--color-surface); color: var(--admin-text); font: inherit;
 }
-.toolbar button { border: 0; background: #dc2626; color: #ffffff; cursor: pointer; }
+.toolbar button { border: 0; background: var(--color-accent); color: #ffffff; cursor: pointer; }
 [hidden] { display: none !important; }
 .status { color: var(--admin-muted); }
 .theme-toggle { min-width: 44px; min-height: 44px; border: 1px solid var(--admin-border); border-radius: 12px; background: var(--color-surface); color: var(--admin-text); cursor: pointer; }
