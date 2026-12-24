@@ -54,6 +54,22 @@ $$;
 revoke all on function public.is_admin() from public;
 grant execute on function public.is_admin() to authenticated;
 
+create table if not exists public.audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid,
+  actor_id uuid,
+  action varchar(80) not null,
+  entity varchar(80) not null,
+  entity_id varchar(80),
+  metadata jsonb,
+  ip_address varchar(45),
+  user_agent varchar(512),
+  severity varchar(16) not null default 'info',
+  before_data jsonb,
+  after_data jsonb,
+  created_at timestamptz not null default now()
+);
+
 alter table public.audit_logs
   add column if not exists ip_address varchar(45),
   add column if not exists user_agent varchar(512),
