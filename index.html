@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mis Finanzas</title>
+  <meta name="description" content="Controla tus ingresos, gastos, metas y pagos mensuales desde tu dispositivo.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta property="og:title" content="Mis Finanzas">
+  <meta property="og:description" content="Controla tus ingresos, gastos, metas y pagos mensuales desde tu dispositivo.">
+  <meta property="og:type" content="website">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#f5f5f7">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/img/Neon%20Green%20Wallet%20Growth%20Icon.png">
+  <link rel="icon" type="image/png" href="/img/Neon%20Green%20Wallet%20Growth%20Icon.png">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a id="skip-link" class="skip-link" href="#auth-screen">Saltar al contenido principal</a>
+  <main id="auth-screen" class="auth-screen">
+    <section class="auth-card tarjeta" aria-labelledby="auth-title">
+      <img class="auth-logo" src="/img/Neon%20Green%20Wallet%20Growth%20Icon.png" alt="">
+      <p class="sutil">Tus finanzas, claras y bajo tu control</p>
+      <h1 id="auth-title">Inicia sesión</h1>
+      <p id="auth-message" class="sutil" aria-live="polite">Accede a tu espacio financiero seguro.</p>
+      <form id="auth-form">
+        <input name="token" type="hidden">
+        <input name="inviteToken" type="hidden">
+        <label id="auth-name-label" hidden>Nombre completo<input name="fullName" autocomplete="name" minlength="2" maxlength="160"></label>
+        <label id="auth-email-label">Correo electrónico<input name="email" type="email" autocomplete="username" maxlength="320" required></label>
+        <label id="auth-org-label" hidden>Nombre del espacio<input name="organizationName" minlength="2" maxlength="160"></label>
+        <label id="auth-password-label">Contraseña<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="72" required></label>
+        <label id="privacy-consent-label" class="check-label" hidden>
+          <input name="privacyConsent" type="checkbox" required>
+          Confirmo que leí y acepto la <a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a> y los <a href="/terminos" target="_blank" rel="noopener">Términos</a>. Este consentimiento se registrará al crear la cuenta y se confirmará al iniciar sesión.
+        </label>
+        <button id="auth-submit" class="boton" type="submit">Entrar</button>
+      </form>
+      <div id="auth-links" class="auth-links">
+        <button type="button" class="enlace" data-auth-mode="register">Crear cuenta</button>
+        <button type="button" class="enlace" data-auth-mode="forgot">Olvidé mi contraseña</button>
+      </div>
+      <p id="auth-error" class="mal" role="alert"></p>
+    </section>
+  </main>
+
+  <div id="app-shell" hidden>
+    <header class="topbar">
+      <span class="marca"><img src="/img/Neon%20Green%20Wallet%20Growth%20Icon.png" alt="">Mis Finanzas</span>
+      <div class="topbar-user">
+        <span id="user-name"></span>
+        <span id="viewer-badge" class="etiqueta" hidden>Solo lectura</span>
+        <span id="session-error" class="mal" role="alert" hidden></span>
+        <button id="logout" class="boton suave chico" type="button">Cerrar sesión</button>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Navegación principal">
+        <p class="sidebar-heading">ESPACIO DE TRABAJO</p>
+        <nav class="pestanas" id="pestanas" aria-label="Secciones de la aplicación">
+          <button data-vista="resumen"><i>◉</i><span>Resumen</span></button>
+          <button data-vista="movimientos"><i>⇅</i><span>Movimientos</span></button>
+          <button data-vista="metas"><i>◎</i><span>Metas</span></button>
+          <button data-vista="calendario"><i>▦</i><span>Calendario</span></button>
+          <button data-vista="ahorro"><i>✦</i><span>Ahorrar más</span></button>
+          <button data-vista="gastos-mensuales"><i>↻</i><span>Gastos fijos</span></button>
+          <button data-vista="pagos"><i>◷</i><span>Pagos</span></button>
+          <button data-vista="ajustes"><i>⚙︎</i><span>Ajustes</span></button>
+        </nav>
+      </aside>
+      <main id="contenido" tabindex="-1" aria-label="Contenido principal"></main>
+    </div>
+    <p id="anuncio-vista" class="solo-lectores" aria-live="polite"></p>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Navegación móvil">
+      <button data-vista="resumen"><i>◉</i><span>Inicio</span></button>
+      <button data-vista="movimientos"><i>⇅</i><span>Movimientos</span></button>
+      <button data-vista="metas"><i>◎</i><span>Metas</span></button>
+      <button data-vista="pagos"><i>◷</i><span>Pagos</span></button>
+      <button id="hub-open" aria-haspopup="dialog" aria-expanded="false"><i>▦</i><span>Más</span></button>
+    </nav>
+    <button id="boton-nuevo" class="flotante" aria-label="Registrar movimiento">+</button>
+  </div>
+
+  <dialog id="hub-dialog" class="hub-dialog" aria-labelledby="hub-title">
+    <div class="hub-heading"><h2 id="hub-title">Todas las vistas</h2><button id="hub-close" class="enlace" aria-label="Cerrar menú">×</button></div>
+    <nav class="hub-grid" aria-label="Módulos">
+      <button data-vista="resumen"><i>◉</i><span>Resumen</span></button>
+      <button data-vista="movimientos"><i>⇅</i><span>Movimientos</span></button>
+      <button data-vista="metas"><i>◎</i><span>Metas</span></button>
+      <button data-vista="calendario"><i>▦</i><span>Calendario</span></button>
+      <button data-vista="ahorro"><i>✦</i><span>Ahorrar más</span></button>
+      <button data-vista="gastos-mensuales"><i>↻</i><span>Gastos fijos</span></button>
+      <button data-vista="pagos"><i>◷</i><span>Pagos</span></button>
+      <button data-vista="ajustes"><i>⚙︎</i><span>Ajustes</span></button>
+    </nav>
+  </dialog>
+
+  <!-- Ventana emergente para los formularios -->
+  <dialog id="modal">
+    <form id="modal-form" method="dialog"></form>
+  </dialog>
+  <div id="aviso" class="aviso" role="status"></div>
+  <aside id="cookie-banner" class="cookie-banner" aria-labelledby="cookie-banner-title" hidden>
+    <div>
+      <h2 id="cookie-banner-title">Tu privacidad importa</h2>
+      <p>Usamos almacenamiento esencial para recordar tu preferencia. La consulta opcional de tasa cambiaria solo se activa si aceptas cookies opcionales. No usamos publicidad ni analítica.</p>
+      <a href="/cookies">Detalles y preferencias</a>
+    </div>
+    <div class="cookie-actions">
+      <button id="cookie-accept" class="boton suave" type="button">Aceptar opcionales</button>
+      <button id="cookie-reject" class="boton suave" type="button">Rechazar opcionales</button>
+    </div>
+    <p id="cookie-status" role="status" aria-live="polite"></p>
+  </aside>
+  <footer class="site-footer">
+    <nav aria-label="Información legal">
+      <a href="/privacidad">Privacidad</a>
+      <a href="/terminos">Términos</a>
+      <a href="/cookies">Cookies</a>
+    </nav>
+    <p>© <span id="footer-year">2026</span> Mis Finanzas</p>
+  </footer>
+
+  <!-- El cliente solo carga datos despues de verificar la sesion del servidor. -->
+  <script src="/js/cookies.js"></script>
+  <script src="/js/datos.js"></script>
+  <script src="/js/calculos.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

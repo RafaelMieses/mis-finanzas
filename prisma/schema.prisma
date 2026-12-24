@@ -1,0 +1,352 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  admin
+  member
+  viewer
+}
+
+enum MovementType {
+  ingreso
+  gasto
+}
+
+enum Currency {
+  DOP
+  USD
+}
+
+enum PaymentType {
+  pago
+  deuda
+  porcobrar
+}
+
+enum GoalFrequency {
+  semana
+  mes
+}
+
+model User {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  email               String                   @unique @db.VarChar(320)
+  passwordHash        String                   @map("password_hash") @db.VarChar(255)
+  fullName            String                   @map("full_name") @db.VarChar(160)
+  role                UserRole                 @default(member)
+  isActive            Boolean                  @default(true) @map("is_active")
+  mfaRequired         Boolean                  @default(false) @map("mfa_required")
+  mfaVerifiedAt       DateTime?                @map("mfa_verified_at") @db.Timestamptz
+  consentAcceptedAt   DateTime?                 @map("consent_accepted_at") @db.Timestamptz
+  privacyPolicyVersion String?                 @map("privacy_policy_version") @db.VarChar(40)
+  failedLoginCount    Int                      @default(0) @map("failed_login_count")
+  lockedUntil         DateTime?                @map("locked_until") @db.Timestamptz
+  createdAt           DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime                 @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt           DateTime?                @map("deleted_at") @db.Timestamptz
+  sessions            UserSession[]
+  memberships         OrganizationMember[]
+  sentInvitations     OrganizationInvitation[] @relation("InvitationCreator")
+  passwordResetTokens PasswordResetToken[]
+  auditLogs           AuditLog[]               @relation("AuditActor")
+
+  @@index([isActive, deletedAt])
+  @@map("users")
+}
+
+model Organization {
+  id          String                   @id @default(uuid()) @db.Uuid
+  name        String                   @db.VarChar(160)
+  revision    Int                      @default(0)
+  createdAt   DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime                 @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt   DateTime?                @map("deleted_at") @db.Timestamptz
+  members     OrganizationMember[]
+  invitations OrganizationInvitation[]
+  settings    FinancialSettings?
+  movements   Movement[]
+  goals       FinancialGoal[]
+  payments    ScheduledPayment[]
+  recurring   RecurringExpense[]
+  budgets     Budget[]
+  auditLogs   AuditLog[]
+
+  @@index([deletedAt])
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  role           UserRole     @default(member)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId])
+  @@index([userId])
+  @@map("organization_members")
+}
+
+model OrganizationInvitation {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  invitedById    String?      @map("invited_by_id") @db.Uuid
+  email          String       @db.VarChar(320)
+  role           UserRole
+  tokenHash      String       @unique @map("token_hash") @db.Char(64)
+  expiresAt      DateTime     @map("expires_at") @db.Timestamptz
+  acceptedAt     DateTime?    @map("accepted_at") @db.Timestamptz
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy      User?        @relation("InvitationCreator", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, email, expiresAt])
+  @@index([invitedById, createdAt])
+  @@map("organization_invitations")
+}
+
+model UserSession {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  tokenHash  String   @unique @map("token_hash") @db.Char(64)
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz
+  lastUsedAt DateTime @default(now()) @map("last_used_at") @db.Timestamptz
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("user_sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model AuditLog {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  actorId        String?      @map("actor_id") @db.Uuid
+  action         String       @db.VarChar(80)
+  entity         String       @db.VarChar(80)
+  entityId       String?      @map("entity_id") @db.VarChar(80)
+  metadata       Json?
+  ipAddress      String?      @map("ip_address") @db.VarChar(45)
+  userAgent      String?      @map("user_agent") @db.VarChar(512)
+  severity       String       @default("info") @db.VarChar(16)
+  beforeData     Json?        @map("before_data")
+  afterData      Json?        @map("after_data")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor          User?        @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+model FinancialSettings {
+  organizationId String       @id @map("organization_id") @db.Uuid
+  exchangeRate   Decimal      @default(60) @map("exchange_rate") @db.Decimal(14, 6)
+  exchangeDate   DateTime?    @map("exchange_date") @db.Date
+  autoUpdateRate Boolean      @default(true) @map("auto_update_rate")
+  theme          String       @default("sistema") @db.VarChar(16)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("financial_settings")
+}
+
+model Movement {
+  id             String       @id @default(cuid()) @db.VarChar(80)
+  organizationId String       @map("organization_id") @db.Uuid
+  type           MovementType
+  amount         Decimal      @db.Decimal(14, 2)
+  currency       Currency
+  category       String       @db.VarChar(120)
+  note           String?      @db.VarChar(1000)
+  date           DateTime     @db.Date
+  isDeleted      Boolean      @default(false) @map("is_deleted")
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, date(sort: Desc)])
+  @@index([organizationId, category, date(sort: Desc)])
+  @@index([organizationId, note])
+  @@map("movements")
+}
+
+model FinancialGoal {
+  id             String             @id @default(cuid()) @db.VarChar(80)
+  organizationId String             @map("organization_id") @db.Uuid
+  name           String             @db.VarChar(160)
+  price          Decimal            @db.Decimal(14, 2)
+  currency       Currency
+  priority       Int
+  startDate      DateTime           @map("start_date") @db.Date
+  targetDate     DateTime           @map("target_date") @db.Date
+  frequency      GoalFrequency
+  isDeleted      Boolean            @default(false) @map("is_deleted")
+  deletedAt      DateTime?          @map("deleted_at") @db.Timestamptz
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contributions  GoalContribution[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, targetDate])
+  @@map("financial_goals")
+}
+
+model GoalContribution {
+  id             String        @id @default(cuid()) @db.VarChar(80)
+  organizationId String        @map("organization_id") @db.Uuid
+  goalId         String        @map("goal_id") @db.VarChar(80)
+  amount         Decimal       @db.Decimal(14, 2)
+  date           DateTime      @db.Date
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  goal           FinancialGoal @relation(fields: [organizationId, goalId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([organizationId, goalId, date])
+  @@map("goal_contributions")
+}
+
+model ScheduledPayment {
+  id             String       @id @default(cuid()) @db.VarChar(80)
+  organizationId String       @map("organization_id") @db.Uuid
+  type           PaymentType
+  name           String       @db.VarChar(160)
+  amount         Decimal      @db.Decimal(14, 2)
+  currency       Currency
+  date           DateTime     @db.Date
+  repeats        Boolean      @default(false)
+  paid           Boolean      @default(false)
+  baseDate       DateTime?    @map("base_date") @db.Date
+  occurrence     Int          @default(0)
+  isDeleted      Boolean      @default(false) @map("is_deleted")
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, date, paid])
+  @@map("scheduled_payments")
+}
+
+model RecurringExpense {
+  id                String       @id @default(cuid()) @db.VarChar(80)
+  organizationId    String       @map("organization_id") @db.Uuid
+  name              String       @db.VarChar(160)
+  amount            Decimal      @db.Decimal(14, 2)
+  currency          Currency
+  category          String       @db.VarChar(120)
+  totalInstallments Int          @default(0) @map("total_installments")
+  paidInstallments  Int          @default(0) @map("paid_installments")
+  nextPayment       DateTime     @map("next_payment") @db.Date
+  baseDate          DateTime     @map("base_date") @db.Date
+  paymentIndex      Int          @default(0) @map("payment_index")
+  active            Boolean      @default(true)
+  isDeleted         Boolean      @default(false) @map("is_deleted")
+  deletedAt         DateTime?    @map("deleted_at") @db.Timestamptz
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, nextPayment, active])
+  @@map("recurring_expenses")
+}
+
+model Budget {
+  id             String       @id @default(cuid()) @db.VarChar(80)
+  organizationId String       @map("organization_id") @db.Uuid
+  category       String       @db.VarChar(120)
+  limitAmount    Decimal      @map("limit_amount") @db.Decimal(14, 2)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, category])
+  @@index([organizationId])
+  @@map("budgets")
+}
+
+model AdminUser {
+  userId      String    @id @map("user_id") @db.Uuid
+  isActive    Boolean   @default(true) @map("is_active")
+  mfaRequired Boolean   @default(true) @map("mfa_required")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_users")
+}
+
+model ActivityEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  eventType    String   @map("event_type") @db.VarChar(80)
+  severity     String   @default("info") @db.VarChar(16)
+  metadata     Json?
+  ipAddress    String?  @map("ip_address") @db.VarChar(45)
+  userAgent    String?  @map("user_agent") @db.VarChar(512)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([userId, createdAt])
+  @@index([eventType, createdAt])
+  @@map("activity_events")
+}
+
+model AppSetting {
+  key         String   @id @db.VarChar(80)
+  value       Json
+  description String?  @db.VarChar(255)
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("app_settings")
+}
+
+model ErrorLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  level     String   @db.VarChar(16)
+  message   String   @db.VarChar(2000)
+  path      String?  @db.VarChar(500)
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([level, createdAt])
+  @@map("error_logs")
+}
+
+model WebhookLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  provider    String   @db.VarChar(80)
+  statusCode  Int      @map("status_code")
+  success     Boolean
+  payloadHash String   @map("payload_hash") @db.VarChar(64)
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([success, createdAt])
+  @@map("webhook_logs")
+}

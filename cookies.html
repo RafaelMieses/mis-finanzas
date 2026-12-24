@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookies y preferencias | Mis Finanzas</title>
+  <meta name="description" content="Consulta las cookies y el almacenamiento esencial de Mis Finanzas y cambia tu preferencia para las funciones opcionales.">
+  <meta property="og:title" content="Cookies y preferencias | Mis Finanzas">
+  <meta property="og:description" content="Gestiona las preferencias opcionales de Mis Finanzas.">
+  <meta property="og:type" content="website">
+  <meta name="robots" content="index,follow">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/cookies.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido-legal">Saltar al contenido principal</a>
+  <header class="site-footer">
+    <a href="/">Mis Finanzas</a>
+    <nav aria-label="Páginas legales"><a href="/privacidad">Privacidad</a><a href="/terminos">Términos</a><a href="/cookies" aria-current="page">Cookies</a></nav>
+  </header>
+  <main id="contenido-legal" class="legal-page" tabindex="-1">
+    <header><h1>Cookies y preferencias</h1><p>Última actualización: 24 de diciembre de 2026</p></header>
+    <p>La aplicación no integra herramientas de analítica ni publicidad y no carga cookies de marketing. La sesión requiere una cookie técnica; la preferencia opcional se guarda en el almacenamiento local del navegador, no en una cookie de seguimiento.</p>
+    <h2>Almacenamiento esencial</h2>
+    <ul>
+      <li><strong>mf_session:</strong> cookie de autenticación HttpOnly, SameSite=Lax, con Secure en producción, limitada a rutas de API y con duración de sesión configurable (14 días por defecto). Es necesaria para iniciar y mantener una sesión segura.</li>
+      <li><strong>Preferencia de funciones opcionales:</strong> se guarda en localStorage en este dispositivo para recordar aceptar o rechazar; no se comparte entre dispositivos ni cuentas.</li>
+    </ul>
+    <h2>Funciones opcionales</h2>
+    <p>Si aceptas, la aplicación puede consultar un servicio público para obtener una referencia USD/DOP. Esa solicitud no incluye credenciales ni datos financieros de la cuenta, pero el proveedor puede recibir datos técnicos de conexión. No se carga analítica ni publicidad.</p>
+    <h2>Cambiar o retirar tu elección</h2>
+    <p>Puedes cambiar tu preferencia en cualquier momento. Rechazar las funciones opcionales no afecta el acceso a la aplicación ni a la cookie de sesión esencial.</p>
+    <div class="cookie-settings" aria-label="Preferencias de funciones opcionales">
+      <button id="cookie-settings-accept" class="boton" type="button">Aceptar funciones opcionales</button>
+      <button id="cookie-settings-reject" class="boton suave" type="button">Rechazar funciones opcionales</button>
+    </div>
+    <p id="cookie-settings-status" class="cookie-settings-status" role="status" aria-live="polite"></p>
+    <h2>Contacto</h2>
+    <p>Para consultas sobre privacidad, escribe a <a href="mailto:tecnonovard@gmail.com">tecnonovard@gmail.com</a>. Consulta también la <a href="/privacidad">Política de privacidad</a>.</p>
+  </main>
+  <aside id="cookie-banner" class="cookie-banner" aria-labelledby="cookie-banner-title" hidden>
+    <div><h2 id="cookie-banner-title">Tu privacidad importa</h2><p>Las funciones opcionales solo se activan si las aceptas. No usamos publicidad ni analítica.</p><a href="/cookies">Detalles y preferencias</a></div>
+    <div class="cookie-actions"><button id="cookie-accept" class="boton suave" type="button">Aceptar opcionales</button><button id="cookie-reject" class="boton suave" type="button">Rechazar opcionales</button></div>
+    <p id="cookie-status" role="status" aria-live="polite"></p>
+  </aside>
+  <footer class="site-footer"><nav aria-label="Información legal"><a href="/privacidad">Privacidad</a><a href="/terminos">Términos</a><a href="/cookies">Cookies</a></nav><p>© <span id="footer-year">2026</span> Mis Finanzas</p></footer>
+</body>
+</html>

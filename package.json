@@ -1,0 +1,47 @@
+{
+  "name": "mis-finanzas",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Aplicacion multiusuario de finanzas personales",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.js",
+    "build": "npm run db:generate && npm run typecheck",
+    "lint": "eslint server js prisma/seed.js",
+    "format": "prettier --write server js prisma supabase *.html *.json",
+    "typecheck": "node --check server/index.js && node --check server/admin.js && node --check server/auth.js && node --check server/finance.js && node --check js/admin.js",
+    "check": "node --check server/index.js && node --check server/auth.js && node --check server/finance.js && node --check prisma/seed.js && node --check js/auth.js && node --check js/cookies.js && node --check js/datos.js && node --check js/app.js && node --test server/auth.test.js server/finance.test.js",
+    "test": "node --test server/auth.test.js server/finance.test.js",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcryptjs": "3.0.2",
+    "cookie-parser": "1.4.7",
+    "dotenv": "16.6.1",
+    "express": "5.1.0",
+    "helmet": "8.1.0",
+    "nodemailer": "11.1.0",
+    "pg": "8.16.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "prisma": "7.10.1",
+    "supabase": "^3.8.0"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+  }
+}
