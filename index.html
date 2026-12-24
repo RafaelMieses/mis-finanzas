@@ -3,24 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Mis Finanzas</title>
+  <title>FinanRD</title>
   <meta name="description" content="Controla tus ingresos, gastos, metas y pagos mensuales desde tu dispositivo.">
   <meta name="robots" content="noindex,nofollow">
-  <meta property="og:title" content="Mis Finanzas">
+  <meta property="og:title" content="FinanRD">
   <meta property="og:description" content="Controla tus ingresos, gastos, metas y pagos mensuales desde tu dispositivo.">
   <meta property="og:type" content="website">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/img/Neon%20Green%20Wallet%20Growth%20Icon.png">
-  <link rel="icon" type="image/png" href="/img/Neon%20Green%20Wallet%20Growth%20Icon.png">
+  <link rel="apple-touch-icon" href="/img/FinanRD.png">
+  <link rel="icon" type="image/png" href="/img/FinanRD.png">
+  <script>
+    (() => {
+      const saved = (() => { try { return localStorage.getItem('finanrd-theme'); } catch { return null; } })();
+      const preference = ['claro', 'oscuro', 'sistema'].includes(saved) ? saved : 'sistema';
+      const dark = preference === 'oscuro' || (preference === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.tema = dark ? 'oscuro' : 'claro';
+      document.documentElement.dataset.temaPreferido = preference;
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
+  <div id="finanrd-splash" class="finanrd-splash" role="status" aria-label="Cargando FinanRD">
+    <img src="/img/FinanRD.png" alt="FinanRD" width="96" height="96">
+  </div>
   <a id="skip-link" class="skip-link" href="#auth-screen">Saltar al contenido principal</a>
   <main id="auth-screen" class="auth-screen">
     <section class="auth-card tarjeta" aria-labelledby="auth-title">
-      <img class="auth-logo" src="/img/Neon%20Green%20Wallet%20Growth%20Icon.png" alt="">
+      <img class="auth-logo" src="/img/FinanRD.png" alt="FinanRD">
       <p class="sutil">Tus finanzas, claras y bajo tu control</p>
       <h1 id="auth-title">Inicia sesión</h1>
       <p id="auth-message" class="sutil" aria-live="polite">Accede a tu espacio financiero seguro.</p>
@@ -47,11 +60,12 @@
 
   <div id="app-shell" hidden>
     <header class="topbar">
-      <span class="marca"><img src="/img/Neon%20Green%20Wallet%20Growth%20Icon.png" alt="">Mis Finanzas</span>
+      <span class="marca"><img src="/img/FinanRD.png" alt="">FinanRD</span>
       <div class="topbar-user">
         <span id="user-name"></span>
         <span id="viewer-badge" class="etiqueta" hidden>Solo lectura</span>
         <span id="session-error" class="mal" role="alert" hidden></span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">◐</button>
         <button id="logout" class="boton suave chico" type="button">Cerrar sesión</button>
       </div>
     </header>
@@ -119,10 +133,12 @@
       <a href="/terminos">Términos</a>
       <a href="/cookies">Cookies</a>
     </nav>
-    <p>© <span id="footer-year">2026</span> Mis Finanzas</p>
+    <p>© <span id="footer-year">2026</span> FinanRD</p>
   </footer>
 
   <!-- El cliente solo carga datos despues de verificar la sesion del servidor. -->
+  <script src="/js/theme.js"></script>
+  <script src="/js/motion.js"></script>
   <script src="/js/cookies.js"></script>
   <script src="/js/datos.js"></script>
   <script src="/js/calculos.js"></script>

@@ -140,7 +140,7 @@ app.use((error, req, res, next) => {
 });
 
 const server = app.listen(port, () => {
-  console.log(`Mis Finanzas disponible en ${appOrigin}`);
+  console.log(`FinanRD disponible en ${appOrigin}`);
 });
 
 async function shutdown() {

@@ -57,7 +57,13 @@ function aplicarTema() {
   const oscuro = preferencia === 'oscuro' ||
     (preferencia === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
-  document.querySelector('meta[name="theme-color"]').content = oscuro ? '#000000' : '#f5f5f7';
+  document.documentElement.dataset.temaPreferido = preferencia;
+  document.querySelector('meta[name="theme-color"]').content = oscuro ? '#09090B' : '#FFFFFF';
+  try { localStorage.setItem('finanrd-theme', preferencia); } catch {}
+  const themeToggle = document.querySelector('#theme-toggle');
+  if (themeToggle) {
+    themeToggle.setAttribute('aria-label', `Tema actual: ${preferencia}. Cambiar tema`);
+  }
 }
 
 async function consultarTasaUSD() {
@@ -760,6 +766,13 @@ document.addEventListener('change', async (ev) => {
     if (!['sistema', 'claro', 'oscuro'].includes(ev.target.value)) return;
     datos.ajustes.tema = ev.target.value;
     aplicarTema();
+    document.querySelector('#theme-toggle')?.addEventListener('click', () => {
+      const actual = datos.ajustes.tema || 'sistema';
+      const siguiente = actual === 'sistema' ? 'claro' : actual === 'claro' ? 'oscuro' : 'sistema';
+      datos.ajustes.tema = siguiente;
+      aplicarTema();
+      guardar('Tema actualizado');
+    });
     guardar('Apariencia actualizada');
     return;
   }

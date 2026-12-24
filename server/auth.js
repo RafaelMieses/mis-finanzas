@@ -353,7 +353,7 @@ router.post('/invitations', requireAuth, requireRole('admin'), async (req, res, 
       await transporter.sendMail({
         from: process.env.SMTP_FROM,
         to: invitation.email,
-        subject: `Invitacion a ${invitation.organization.name} - Mis Finanzas`,
+        subject: `Invitacion a ${invitation.organization.name} - FinanRD`,
         text: `Te invitaron al espacio "${invitation.organization.name}" con el rol "${invitation.role}". Crea tu cuenta en las proximas 24 horas: ${link}`,
       });
     } catch (error) {
@@ -472,7 +472,7 @@ router.post('/password/forgot', async (req, res, next) => {
       await transporter.sendMail({
         from: process.env.SMTP_FROM,
         to: user.email,
-        subject: 'Restablece tu contrasena de Mis Finanzas',
+        subject: 'Restablece tu contrasena de FinanRD',
         text: `Usa este enlace en los proximos 30 minutos para establecer una nueva contrasena: ${link}\nSi no solicitaste el cambio, ignora este correo.`,
       });
     }

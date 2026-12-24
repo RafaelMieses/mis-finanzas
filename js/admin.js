@@ -2,6 +2,11 @@
   const base = window.location.pathname.replace(/\/$/, '');
   const status = document.querySelector('#status');
 
+  document.querySelector('#admin-theme-toggle')?.addEventListener('click', () => {
+    const current = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+    window.finanrdTheme?.applyTheme(current);
+  });
+
   async function api(path, options = {}) {
     const response = await fetch(`${base}${path}`, {
       ...options,
