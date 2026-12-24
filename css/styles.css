@@ -42,7 +42,9 @@ h3 { font-size: 16px; }
 .auth-screen { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
 .auth-card { width: min(440px, 100%); padding: 30px; }
 .auth-card h1 { margin: 20px 0 8px; }
-.auth-logo { width: 58px; height: 58px; object-fit: contain; border-radius: 14px; margin-bottom: 12px; }
+.auth-brand { display: flex; align-items: center; gap: 12px; min-height: 58px; color: var(--texto); font-size: 25px; font-weight: 800; letter-spacing: -.04em; }
+.auth-logo { width: 58px; height: 58px; object-fit: contain; aspect-ratio: 1; border-radius: 14px; flex: 0 0 auto; }
+.auth-brand + .sutil { margin-top: 14px; }
 .auth-card form { margin-top: 22px; }
 .auth-card form .boton { width: 100%; margin-top: 4px; }
 .auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 16px; }
@@ -234,6 +236,8 @@ dialog::backdrop { background: rgba(0,0,0,.4); backdrop-filter: blur(6px); }
   display: flex; align-items: flex-start; gap: 9px; color: var(--texto); font-size: 14px;
   line-height: 1.5; margin: 12px 0 16px;
 }
+.check-label > span { color: var(--sutil); font-size: 12px; line-height: 1.5; }
+.check-label a { color: var(--color-accent); font-size: 12px; font-weight: 650; text-underline-offset: 2px; }
 .check-label input { width: auto; min-width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--azul); }
 .check-label a, .site-footer a, .legal-page a { color: var(--azul); text-decoration: underline; text-underline-offset: 3px; }
 .cookie-banner {
@@ -253,6 +257,9 @@ dialog::backdrop { background: rgba(0,0,0,.4); backdrop-filter: blur(6px); }
   color: var(--sutil); font-size: 13px;
 }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+.site-footer-legal { gap: 12px !important; font-size: 12px; }
+.site-footer-legal a { color: var(--sutil); text-decoration: none; }
+.site-footer-legal a:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
 .legal-page { width: min(880px, 100%); margin: 0 auto; padding: 32px 20px 72px; }
 .legal-page header { margin-bottom: 22px; }
 .legal-page h1 { margin-bottom: 8px; }

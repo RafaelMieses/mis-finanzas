@@ -33,7 +33,10 @@
   <a id="skip-link" class="skip-link" href="#auth-screen">Saltar al contenido principal</a>
   <main id="auth-screen" class="auth-screen">
     <section class="auth-card tarjeta" aria-labelledby="auth-title">
-      <img class="auth-logo" src="/img/Neon%20Green%20Wallet%20Growth%20Icon.png" alt="FinanRD">
+      <div class="auth-brand">
+        <img class="auth-logo" src="/img/Neon%20Green%20Wallet%20Growth%20Icon.png" alt="">
+        <span>FinanRD</span>
+      </div>
       <p class="sutil">Tus finanzas, claras y bajo tu control</p>
       <h1 id="auth-title">Inicia sesión</h1>
       <p id="auth-message" class="sutil" aria-live="polite">Accede a tu espacio financiero seguro.</p>
@@ -46,7 +49,7 @@
         <label id="auth-password-label">Contraseña<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="72" required></label>
         <label id="privacy-consent-label" class="check-label" hidden>
           <input name="privacyConsent" type="checkbox" required>
-          Confirmo que leí y acepto la <a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a> y los <a href="/terminos" target="_blank" rel="noopener">Términos</a>. Este consentimiento se registrará al crear la cuenta y se confirmará al iniciar sesión.
+          <span>Acepto la <a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a> y los <a href="/terminos" target="_blank" rel="noopener">Términos de uso</a>. El consentimiento se registrará al crear la cuenta y se confirmará al iniciar sesión.</span>
         </label>
         <button id="auth-submit" class="boton" type="submit">Entrar</button>
       </form>
@@ -128,7 +131,7 @@
     <p id="cookie-status" role="status" aria-live="polite"></p>
   </aside>
   <footer class="site-footer">
-    <nav aria-label="Información legal">
+    <nav class="site-footer-legal" aria-label="Información legal">
       <a href="/privacidad">Privacidad</a>
       <a href="/terminos">Términos</a>
       <a href="/cookies">Cookies</a>

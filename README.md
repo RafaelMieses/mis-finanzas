@@ -97,13 +97,15 @@ Validación local: `npm run check` (sintaxis y pruebas unitarias). Las pruebas E
 - **Supabase:** organización y referencia del proyecto, URL y `ANON_KEY` pública mediante variables locales; credenciales del CLI por login interactivo. Confirma expresamente el proyecto/entorno y la aplicación de migraciones. Nunca se solicita ni se coloca `SERVICE_ROLE_KEY` en el cliente.
 - **Vercel:** login de Vercel CLI del propietario, equipo/proyecto, repositorio destino, dominio/origen de producción y autorización explícita para crear variables y hacer despliegues. Los secretos se ingresan en el panel o en el entorno local, nunca en el repositorio ni en el chat.
 
-## Entrar al panel de administración
+## Acceso al panel de administración
 
-El panel no tiene un enlace visible ni una URL `/admin`. Su ruta privada se configura con `ADMIN_BASE_PATH`; la ruta predeterminada es `/__control-privado`.
+El panel no tiene un enlace visible ni usa `/admin`. Su ruta privada se configura con `ADMIN_BASE_PATH`; por defecto es `/__control-privado`.
 
-1. Configura `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` con datos únicos y ejecuta `npm run db:seed`.
-2. El seed crea el usuario administrador y una fila activa en `admin_users`.
-3. Inicia sesión normalmente desde `/`.
-4. Abre `https://<dominio>/__control-privado/` o la ruta configurada en `ADMIN_BASE_PATH`.
-5. Si el usuario no es administrador activo, no tiene MFA exigido o no existe en `admin_users`, el servidor devuelve `404` y no entrega el panel.
-6. No agregues administradores desde `localStorage`, parámetros de URL o el campo `role` del navegador. Deben existir en `admin_users` y ser validados por el servidor y RLS.
+1. Configura `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` con credenciales fuertes y únicas en el servidor; no las publiques ni las envíes por chat.
+2. Asegúrate de que `DATABASE_URL` apunte a la base correcta y revisa el contenido de `prisma/seed.js`: el seed también crea datos demostrativos, por lo que no debe ejecutarse a ciegas en producción.
+3. El seed crea el usuario y lo registra en `admin_users` con MFA obligatorio.
+4. Inicia sesión normalmente en `/` con el correo y contraseña del seed.
+5. Una vez que MFA esté implementado y verificado, abre `https://<dominio>/__control-privado/` (o la ruta configurada en `ADMIN_BASE_PATH`).
+6. Si no hay un admin activo o no existe una verificación MFA reciente, el guard responde `404`. No se puede desbloquear desde el navegador, `localStorage` ni cambiando un rol enviado por el cliente.
+
+**Limitación actual:** el guard exige `mfaVerifiedAt` reciente para el admin, pero la aplicación todavía no incluye el flujo de enrolamiento/verificación TOTP. Por tanto, con la configuración segura del seed no es posible completar el acceso al panel hasta implementar ese flujo. No desactives MFA para evitar el guard en producción.
